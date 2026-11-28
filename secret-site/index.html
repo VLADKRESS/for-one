@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Секретный архив</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #1b2238 0%, #0d101b 60%, #070910 100%);
+      color: #f3f4f6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 20px;
+      position: relative;
+    }
+
+    /* Звёздный фон */
+    .stars {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .star {
+      position: absolute;
+      background: #ffffff;
+      border-radius: 50%;
+      opacity: 0.7;
+      animation: twinkle var(--duration) infinite ease-in-out;
+    }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.2; transform: scale(0.8); }
+      50% { opacity: 0.9; transform: scale(1.2); }
+    }
+
+    /* Основная карточка */
+    .card {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 400px;
+      background: rgba(22, 27, 44, 0.78);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 24px;
+      padding: 36px 26px;
+      text-align: center;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.65);
+      transition: transform 0.4s ease, opacity 0.4s ease;
+    }
+
+    .icon-badge {
+      width: 60px;
+      height: 60px;
+      margin: 0 auto 20px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, rgba(129, 140, 248, 0.2), rgba(192, 132, 252, 0.2));
+      border: 1px solid rgba(165, 180, 252, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      box-shadow: 0 0 25px rgba(129, 140, 248, 0.2);
+    }
+
+    h1 {
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+    }
+
+    p.subtitle {
+      font-size: 14.5px;
+      line-height: 1.5;
+      color: #9ca3af;
+      margin-bottom: 28px;
+    }
+
+    /* Ячейки ввода как для СМС-кода */
+    .otp-container {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+
+    .otp-box {
+      width: 54px;
+      height: 64px;
+      border-radius: 16px;
+      border: 1.5px solid rgba(255, 255, 255, 0.14);
+      background: rgba(10, 13, 24, 0.85);
+      color: #ffffff;
+      font-size: 26px;
+      font-weight: 700;
+      text-align: center;
+      outline: none;
+      caret-color: #818cf8;
+      transition: border-color 0.2s, box-shadow 0.2s, transform 0.15s;
+    }
+
+    .otp-box:focus {
+      border-color: #818cf8;
+      box-shadow: 0 0 0 3px rgba(129, 140, 248, 0.25);
+      transform: translateY(-2px);
+    }
+
+    .otp-dash {
+      font-size: 24px;
+      font-weight: 700;
+      color: #6b7280;
+      padding: 0 2px;
+      user-select: none;
+    }
+
+    button {
+      width: 100%;
+      padding: 15px 20px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+      color: #ffffff;
+      font-size: 15.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.25s ease, opacity 0.2s;
+      box-shadow: 0 10px 20px -5px rgba(99, 102, 241, 0.45);
+    }
+
+    button:hover {
+      opacity: 0.95;
+      transform: translateY(-1px);
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    .hint-message {
+      min-height: 22px;
+      margin-top: 14px;
+      font-size: 13.5px;
+      color: #fca5a5;
+      line-height: 1.4;
+      transition: opacity 0.3s ease;
+    }
+
+    /* Анимация тряски при ошибке */
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+
+    .shake {
+      animation: shake 0.4s ease;
+    }
+
+    /* Экран успеха */
+    .hidden {
+      display: none;
+    }
+
+    .success-badge {
+      background: linear-gradient(135deg, rgba(52, 211, 153, 0.2), rgba(99, 102, 241, 0.2));
+      border-color: rgba(52, 211, 153, 0.4);
+      box-shadow: 0 0 30px rgba(52, 211, 153, 0.25);
+    }
+
+    .tg-link-btn {
+      display: inline-block;
+      width: 100%;
+      padding: 15px 20px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      color: #ffffff;
+      text-decoration: none;
+      font-size: 15.5px;
+      font-weight: 600;
+      box-shadow: 0 10px 25px -5px rgba(16, 185, 129, 0.45);
+      transition: transform 0.15s ease, opacity 0.2s;
+    }
+
+    .tg-link-btn:hover {
+      transform: translateY(-1px);
+      opacity: 0.95;
+    }
+
+    /* Конфетти / искры при открытии */
+    .particle {
+      position: fixed;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 10;
+      animation: fly 1.2s ease-out forwards;
+    }
+
+    @keyframes fly {
+      0% {
+        transform: translate(0, 0) scale(1);
+        opacity: 1;
+      }
+      100% {
+        transform: translate(var(--tx), var(--ty)) scale(0);
+        opacity: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="stars" id="stars"></div>
+
+  <!-- Экран 1: Ввод даты -->
+  <div class="card" id="lockScreen">
+    <div class="icon-badge">🔒</div>
+    <h1>Доступ только для одного</h1>
+    <p class="subtitle">
+      Там внутри кое-что спрятано, но дверь откроется только если ты помнишь день, когда всё началось.
+    </p>
+
+    <div class="otp-container">
+      <input type="text" inputmode="numeric" maxlength="1" class="otp-box" aria-label="День, первая цифра" />
+      <input type="text" inputmode="numeric" maxlength="1" class="otp-box" aria-label="День, вторая цифра" />
+      <span class="otp-dash">—</span>
+      <input type="text" inputmode="numeric" maxlength="1" class="otp-box" aria-label="Месяц, первая цифра" />
+      <input type="text" inputmode="numeric" maxlength="1" class="otp-box" aria-label="Месяц, вторая цифра" />
+    </div>
+
+    <button id="unlockBtn">Открыть доступ</button>
+    <div class="hint-message" id="hintMsg"></div>
+  </div>
+
+  <!-- Экран 2: Успешный вход -->
+  <div class="card hidden" id="successScreen">
+    <div class="icon-badge success-badge">✨</div>
+    <h1>Доступ открыт</h1>
+    <p class="subtitle">
+      Знал, что ты не забудешь. Там никого нет — только ты и это видео. Загляни 👀
+    </p>
+
+    <a href="https://t.me/ghhahhakije/2" id="secretLink" class="tg-link-btn" target="_blank" rel="noopener noreferrer">
+      Перейти в секретное место
+    </a>
+  </div>
+
+  <script>
+    const SECRET_CODE = "2211"; // 22-11
+    const TELEGRAM_LINK = "https://t.me/ghhahhakije/2";
+
+    const lockScreen = document.getElementById("lockScreen");
+    const successScreen = document.getElementById("successScreen");
+    const inputs = Array.from(document.querySelectorAll(".otp-box"));
+    const unlockBtn = document.getElementById("unlockBtn");
+    const hintMsg = document.getElementById("hintMsg");
+    const secretLink = document.getElementById("secretLink");
+
+    secretLink.href = TELEGRAM_LINK;
+
+    const funnyErrors = [
+      "Не-а, мимо 😅 Попробуй вспомнить ещё раз",
+      "ChatGPT подсказывает, что дата была другая 🤣",
+      "Почти, но нет! Напряги память 👀",
+      "Дверь не поддаётся... Введи тот самый день"
+    ];
+    let errorCount = 0;
+
+    // Генерация звёзд на фоне
+    const starsContainer = document.getElementById("stars");
+    for (let i = 0; i < 65; i++) {
+      const star = document.createElement("div");
+      star.className = "star";
+      const size = Math.random() * 2.5 + 1;
+      star.style.width = size + "px";
+      star.style.height = size + "px";
+      star.style.left = Math.random() * 100 + "%";
+      star.style.top = Math.random() * 100 + "%";
+      star.style.setProperty("--duration", (Math.random() * 3 + 2) + "s");
+      starsContainer.appendChild(star);
+    }
+
+    // Взрыв искр при правильном вводе
+    function spawnParticles() {
+      const colors = ["#818cf8", "#34d399", "#f472b6", "#fbbf24", "#60a5fa"];
+      for (let i = 0; i < 45; i++) {
+        const p = document.createElement("div");
+        p.className = "particle";
+        p.style.left = "50%";
+        p.style.top = "50%";
+        p.style.background = colors[Math.floor(Math.random() * colors.length)];
+        const angle = Math.random() * Math.PI * 2;
+        const dist = Math.random() * 180 + 60;
+        p.style.setProperty("--tx", Math.cos(angle) * dist + "px");
+        p.style.setProperty("--ty", Math.sin(angle) * dist + "px");
+        document.body.appendChild(p);
+        setTimeout(() => p.remove(), 1200);
+      }
+    }
+
+    function checkCode() {
+      const entered = inputs.map(inp => inp.value).join("");
+
+      if (entered.length < 4) {
+        hintMsg.textContent = "Заполни все 4 цифры 😉";
+        return;
+      }
+
+      if (entered === SECRET_CODE) {
+        hintMsg.textContent = "";
+        spawnParticles();
+        lockScreen.style.opacity = "0";
+        lockScreen.style.transform = "scale(0.95)";
+        setTimeout(() => {
+          lockScreen.classList.add("hidden");
+          successScreen.classList.remove("hidden");
+        }, 300);
+      } else {
+        lockScreen.classList.remove("shake");
+        void lockScreen.offsetWidth;
+        lockScreen.classList.add("shake");
+        hintMsg.textContent = funnyErrors[errorCount % funnyErrors.length];
+        errorCount++;
+        inputs.forEach(inp => inp.value = "");
+        inputs[0].focus();
+      }
+    }
+
+    // Логика СМС-ввода по ячейкам
+    inputs.forEach((input, idx) => {
+      input.addEventListener("input", (e) => {
+        const val = e.target.value.replace(/\D/g, "");
+        e.target.value = val ? val[0] : "";
+
+        if (val && idx < inputs.length - 1) {
+          inputs[idx + 1].focus();
+        } else if (val && idx === inputs.length - 1) {
+          checkCode();
+        }
+      });
+
+      input.addEventListener("keydown", (e) => {
+        if (e.key === "Backspace" && !e.target.value && idx > 0) {
+          inputs[idx - 1].focus();
+          inputs[idx - 1].value = "";
+        } else if (e.key === "Enter") {
+          checkCode();
+        }
+      });
+
+      input.addEventListener("paste", (e) => {
+        e.preventDefault();
+        const pasted = (e.clipboardData || window.clipboardData)
+          .getData("text")
+          .replace(/\D/g, "")
+          .slice(0, 4);
+        pasted.split("").forEach((char, i) => {
+          if (inputs[i]) inputs[i].value = char;
+        });
+        if (pasted.length === 4) {
+          checkCode();
+        } else if (inputs[pasted.length]) {
+          inputs[pasted.length].focus();
+        }
+      });
+    });
+
+    unlockBtn.addEventListener("click", checkCode);
+  </script>
+</body>
+</html>
